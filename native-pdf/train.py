@@ -87,7 +87,7 @@ def reference(ts):
     return {'ids':ids,'logits':logits}
 def main():
     p=argparse.ArgumentParser();p.add_argument('--out',required=True);p.add_argument('--artifacts',type=pathlib.Path)
-    p.add_argument('--allow-authorized-local',action='store_true');p.add_argument('--steps',type=int,default=100)
+    p.add_argument('--allow-authorized-local',action='store_true');p.add_argument('--prepared',type=pathlib.Path,help='Authorized Student prepared train.json (IDs)');p.add_argument('--steps',type=int,default=100)
     p.add_argument('--qat-steps',type=int,default=60);p.add_argument('--mode',choices=['fp32','trit'],default='trit')
     a=p.parse_args();torch.manual_seed(42);torch.set_num_threads(2)
     if a.artifacts:
@@ -102,15 +102,24 @@ def main():
         'Tiếng Việt có dấu thanh.', 'Mô hình chạy cục bộ, không cần mạng.',
         'Xin chào! Tôi là mô hình thử nghiệm.', 'Một cộng một bằng hai.']
         rows=[torch.tensor(enc(s)) for s in corpus]
-        batch=nn.utils.rnn.pad_sequence(rows,batch_first=True,padding_value=285)
+        if a.prepared:
+            if not a.allow_authorized_local:raise SystemExit('Confirm rights to prepared corpus')
+            raw=json.loads((a.prepared/'train.json').read_text())
+            if not isinstance(raw,list) or not raw:raise ValueError('empty corpus')
+            rows=[]
+            for seq in raw:
+                if not isinstance(seq,list) or len(seq)<2 or not all(type(i) is int and 0<=i<286 for i in seq):raise ValueError('invalid sequence')
+                for i in range(0,len(seq)-1,T):rows.append(torch.tensor(seq[i:i+T+1]))
+        rng=torch.Generator().manual_seed(42)
         m=Student();assert sum(p.numel() for p in m.parameters())==396960
         opt=torch.optim.AdamW(m.parameters(),lr=.003)
         for phase,steps in [(False,a.steps),(True,a.qat_steps if a.mode=='trit' else 0)]:
             m.trit(phase)
             for _ in range(steps):
+                batch=nn.utils.rnn.pad_sequence([rows[int(i)] for i in torch.randint(len(rows),(min(8,len(rows)),),generator=rng)],batch_first=True,padding_value=285) if a.prepared else nn.utils.rnn.pad_sequence(rows,batch_first=True,padding_value=285)
                 opt.zero_grad();loss=F.cross_entropy(m(batch[:,:-1]).flatten(0,1),batch[:,1:].flatten(),ignore_index=285)
                 loss.backward();torch.nn.utils.clip_grad_norm_(m.parameters(),1);opt.step()
-        ts=export(m,a.mode);status='synthetic-trained';metrics={'training_loss':float(loss.detach()),'samples':len(rows),'seed':42,'steps':a.steps,'qat_steps':a.qat_steps if a.mode=='trit' else 0}
+        ts=export(m,a.mode);status='research' if a.prepared else 'synthetic-trained';metrics={'training_loss':float(loss.detach()),'samples':len(rows),'seed':42,'steps':a.steps,'qat_steps':a.qat_steps if a.mode=='trit' else 0}
     out=pathlib.Path(a.out);out.parent.mkdir(parents=True,exist_ok=True)
     out.write_text(json.dumps({'format':'bila-student-396k-v1','status':status,'metrics':metrics,'tensors':ts},separators=(',',':')),encoding='utf-8')
     out.with_suffix('.reference.json').write_text(json.dumps(reference(ts)),encoding='utf-8')

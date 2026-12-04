@@ -24,3 +24,12 @@ V=286, D=96, 4 blocks, 4 heads, FF=256, learned positions up to 256, tied embedd
 
 ## License
 New files in native-pdf are independently authored MIT (see LICENSE). Existing upstream files untouched; upstream license not established. Student architecture and checkpoint format reference: https://github.com/xulytiengviet/Student (MIT code; data/checkpoints separate). Proprietary converter not included. No right to distribute upstream binaries implied.
+
+## CVNSS4.0 exact local bridge
+The pin and audit match CVNSS4.0-CIR and the conservative Student preprocessing policy. Requires the separately authorized 5.0.0-audit-safe file; no converter is bundled. In the PDF select ids and paste the IDs array from the encoder; copy generated IDs back for canonical decoding. Generated invalid UTF-8 is rejected by the oracle decoder. The bridge preserves source spans and abstains from converting non-round-tripping words. It does not claim arbitrary generated CVNSS is uniquely reversible.
+```sh
+node native-pdf/oracle.cjs /path/to/licensed.js encode "Tôi yêu tiếng Việt"
+node native-pdf/oracle.cjs /path/to/licensed.js decode '[283,26,284]'
+python native-pdf/train.py --prepared /path/to/Student/data/prepared --allow-authorized-local --out out/cvnss-model.json
+```
+Training uses Student's prepared train.json ID sequences, not the private source corpus. Rights confirmation required. Train loss is not a held-out benchmark. Prepared model and proprietary files must remain local unless separately cleared. The PDF prints generated IDs; offline canonical decoding via the authorized local bridge is not built into the PDF.

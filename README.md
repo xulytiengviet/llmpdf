@@ -1,5 +1,7 @@
 <img src="./assets/logo.svg" width="300px">
 
+> Vietnamese native research extension: [BILA LLM.PDF / Student-396K](native-pdf/README.md). Independent JavaScript Trit runtime, offline PDF builder, CVNSS4.0 local bridge and reproducible tests. Upstream content below is preserved.
+
 > Run LLMs inside a PDF file.
 
 Watch how llm.pdf was built [on YouTube](https://youtu.be/4cBom2lAx-g).
