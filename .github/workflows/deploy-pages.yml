@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: read
   pages: write
   id-token: write
 concurrency:
@@ -26,7 +27,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Restore last verified public build for route-only repair
-        if: github.event.before == '0ee955b812560c1be741dbfe24463c0c29afaaab'
+        if: ${{ contains(fromJSON('["0ee955b812560c1be741dbfe24463c0c29afaaab","33f490e7b7cb5641a585a4d0c13ff0053a8e43b6"]'), github.event.before) }}
         uses: actions/download-artifact@v4
         with:
           name: bila-studio-v0.2
@@ -34,7 +35,7 @@ jobs:
           github-token: ${{ github.token }}
           path: verified-build
       - name: Restore and check verified artifact
-        if: github.event.before == '0ee955b812560c1be741dbfe24463c0c29afaaab'
+        if: ${{ contains(fromJSON('["0ee955b812560c1be741dbfe24463c0c29afaaab","33f490e7b7cb5641a585a4d0c13ff0053a8e43b6"]'), github.event.before) }}
         run: |
           mkdir -p website/release website/builds
           cp -a verified-build/release/. website/release/
@@ -43,7 +44,7 @@ jobs:
           node native-pdf/sync-root.cjs --check
           node native-pdf/fast/test.cjs website/release website/builds/BILA-CVNSS4-Chat-Fast.pdf
       - name: Prepare reproducible models
-        if: github.event.before != '0ee955b812560c1be741dbfe24463c0c29afaaab'
+        if: ${{ !contains(fromJSON('["0ee955b812560c1be741dbfe24463c0c29afaaab","33f490e7b7cb5641a585a4d0c13ff0053a8e43b6"]'), github.event.before) }}
         run: |
           python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.10.0
           python -m pip install numpy==2.2.6
@@ -52,7 +53,7 @@ jobs:
           python native-pdf/train.py --out website/release/literal.json
           python native-pdf/train.py --prepared native-pdf/demo-cvnss --allow-authorized-local --out website/release/mixed.json
       - name: Verify reference logits and embedded PDF actions
-        if: github.event.before != '0ee955b812560c1be741dbfe24463c0c29afaaab'
+        if: ${{ !contains(fromJSON('["0ee955b812560c1be741dbfe24463c0c29afaaab","33f490e7b7cb5641a585a4d0c13ff0053a8e43b6"]'), github.event.before) }}
         shell: bash
         run: |
           set -o pipefail
@@ -62,7 +63,7 @@ jobs:
           node native-pdf/build.cjs website/release/mixed.json website/release/BILA-CVNSS.pdf
           python native-pdf/site-evidence.py
       - name: Build and verify Fast Chat PDF
-        if: github.event.before != '0ee955b812560c1be741dbfe24463c0c29afaaab'
+        if: ${{ !contains(fromJSON('["0ee955b812560c1be741dbfe24463c0c29afaaab","33f490e7b7cb5641a585a4d0c13ff0053a8e43b6"]'), github.event.before) }}
         run: |
           python -m pip install reportlab==4.4.9 pypdf==5.9.0
           python native-pdf/fast/distill.py
