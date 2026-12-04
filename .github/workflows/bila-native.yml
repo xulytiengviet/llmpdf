@@ -1,0 +1,33 @@
+name: BILA Native PDF research build
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'native-pdf/**'
+      - '.github/workflows/bila-native.yml'
+  pull_request:
+    paths: ['native-pdf/**']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: node native-pdf/test.cjs
+      - run: pip install --index-url https://download.pytorch.org/whl/cpu torch==2.10.0
+      - run: pip install numpy==2.2.6
+      - run: python native-pdf/train.py --out out/model.json
+      - run: node native-pdf/test.cjs out/model.json out/model.reference.json
+      - run: node native-pdf/build.cjs out/model.json out/BILA-Nano.pdf
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bila-native-research
+          path: out/

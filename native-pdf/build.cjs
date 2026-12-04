@@ -1,0 +1,20 @@
+const fs=require('node:fs');
+const BilaCore=require('./core.cjs');
+function pdfBuild(core,modelText){
+var C=BilaCore(),m=JSON.parse(modelText);C.load(m);if(m.status==="fixture")throw Error("Fixture forbidden");
+function hex(s){var a="FEFF";for(var i=0;i<s.length;i++)a+=("0000"+s.charCodeAt(i).toString(16)).slice(-4);return "<"+a+">";}
+var objs=[null];function obj(s){objs.push(s);return objs.length-1;}function ref(i){return i+" 0 R";}
+var catalog=obj(""),pages=obj(""),page=obj(""),font=obj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"),form=obj("");
+function stream(s){return "<< /Length "+s.length+" >>\nstream\n"+s+"\nendstream";}
+function field(name,rect,value,flags){return obj("<< /Type /Annot /Subtype /Widget /FT /Tx /T "+hex(name)+" /Rect ["+rect+"] /P "+ref(page)+" /V "+hex(value)+" /F 4 /Ff "+flags+" /DA (/F1 11 Tf 0 g) /MK << /BG [0.96 0.98 0.97] /BC [0.45 0.62 0.57] >> /BS << /W 1 >> >>");}
+var fields=[field("prompt","36 610 559 656","AI la gi?",4096),field("mode","36 560 245 584","literal",0),field("count","270 560 335 584","24",0),field("output","36 135 559 495","Press RUN to generate. Synthetic model is a research demo.",4097),field("status","36 92 559 120",m.status,1)];
+var code="(function(doc){try{\n"+core+"\nvar c=BilaCore(); var m=c.load("+modelText+");var mode=String(doc.getField('mode').value);var ids=c.encode(String(doc.getField('prompt').value),mode);var n=Number(doc.getField('count').value);var t=Date.now();var out=c.generate(m,ids,n);doc.getField('output').value=c.decode(out)+'\\n\\nIDs: '+JSON.stringify(out);doc.getField('status').value=m.status+' | '+out.length+' tokens | '+(Date.now()-t)+' ms';}catch(e){doc.getField('status').value='ERROR: '+String(e.message||e);}})(this);";
+var action=obj("<< /S /JavaScript /JS "+ref(obj(stream(code)))+" >>");
+var button=obj("<< /Type /Annot /Subtype /Widget /FT /Btn /Ff 65536 /T (run) /Rect [370 553 559 586] /P "+ref(page)+" /F 4 /MK << /CA (RUN MODEL) /BG [0.1 0.65 0.5] >> /A "+ref(action)+" >>");fields.push(button);
+function line(x,y,size,s){return "BT /F1 "+size+" Tf "+x+" "+y+" Td ("+s.replace(/[\\()]/g,"\\$&")+") Tj ET\n";}
+var content="0.06 0.16 0.14 rg 0 704 595 138 re f 1 1 1 rg\n"+line(36,784,28,"BILA LLM.PDF")+line(36,754,13,"CVNSS4.0 / BASE27 / TRIT / STUDENT-396K")+line(36,730,10,"Offline neural runtime | research preview 0.1")+ "0.08 0.18 0.16 rg\n"+line(36,681,12,"PROMPT")+line(36,592,10,"MODE: literal / cvnss / ids")+line(270,592,10,"MAX TOKENS")+line(36,520,12,"GENERATED OUTPUT")+line(36,71,9,"cvnss mode requires verified pre-encoded lowercase core symbols.")+line(36,55,9,"No converter embedded. Unicode appearance and viewer JS support vary.")+line(36,39,9,"No network calls. No auto-run. Do not disable viewer security.");
+var contents=obj(stream(content));objs[catalog]="<< /Type /Catalog /Pages "+ref(pages)+" /AcroForm "+ref(form)+" >>";objs[pages]="<< /Type /Pages /Kids ["+ref(page)+"] /Count 1 >>";objs[page]="<< /Type /Page /Parent "+ref(pages)+" /MediaBox [0 0 595 842] /Resources << /Font << /F1 "+ref(font)+" >> >> /Contents "+ref(contents)+" /Annots ["+fields.map(ref).join(" ")+"] >>";objs[form]="<< /Fields ["+fields.map(ref).join(" ")+"] /DR << /Font << /F1 "+ref(font)+" >> >> /DA (/F1 11 Tf 0 g) /NeedAppearances true >>";
+var pdf="%PDF-1.7\n",offset=[0];for(var i=1;i<objs.length;i++){offset[i]=pdf.length;pdf+=i+" 0 obj\n"+objs[i]+"\nendobj\n";}var start=pdf.length;pdf+="xref\n0 "+objs.length+"\n0000000000 65535 f \n";for(var i=1;i<objs.length;i++)pdf+=("0000000000"+offset[i]).slice(-10)+" 00000 n \n";pdf+="trailer\n<< /Size "+objs.length+" /Root 1 0 R >>\nstartxref\n"+start+"\n%%EOF\n";if(/[^\x00-\x7f]/.test(pdf))throw Error("Non-ASCII PDF stream");return pdf;
+}
+if(require.main===module){if(process.argv.length!==4)throw Error('node build.cjs model.json output.pdf');const c=fs.readFileSync(require.resolve('./core.cjs'),'utf8');const model=fs.readFileSync(process.argv[2],'utf8');fs.writeFileSync(process.argv[3],pdfBuild(c,model),'ascii');console.log('PDF bytes:',fs.statSync(process.argv[3]).size);}
+module.exports=pdfBuild;
