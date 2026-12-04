@@ -70,6 +70,12 @@ jobs:
           python native-pdf/fast/train.py website/release
           python native-pdf/fast/build.py website/release website/builds/BILA-CVNSS4-Chat-Fast.pdf
           node native-pdf/fast/test.cjs website/release website/builds/BILA-CVNSS4-Chat-Fast.pdf
+      - name: Train and verify Micro-264
+        run: |
+          python native-pdf/fast264/train.py website/release
+          python native-pdf/fast264/build.py website/release website/builds/BILA-CVNSS4-Chat-264.pdf
+          node native-pdf/fast264/test.cjs website/release website/builds/BILA-CVNSS4-Chat-264.pdf
+          cp native-pdf/fast264/qa264.json website/release/questions264.json
       - name: Browser smoke test (Chromium)
         run: |
           npm install --no-save playwright@1.51.1
@@ -87,6 +93,7 @@ jobs:
           python -m http.server 8767 --directory pages-dist > /tmp/bila-dist.log 2>&1 &
           for i in {1..20}; do curl -fsS http://127.0.0.1:8767/ >/dev/null && break; sleep 1; done
           node native-pdf/fast/routes-test.cjs
+          node native-pdf/fast264/browser-test.cjs
       - name: Save verified Studio release
         uses: actions/upload-artifact@v4
         with:
@@ -110,7 +117,7 @@ jobs:
             if(current!==context.sha){core.warning('Main advanced; skip stale snapshot');return;}
             const base=(await github.rest.git.getCommit({owner,repo,commit_sha:current})).data.tree.sha;
             const manifest=JSON.parse(fs.readFileSync('pages-dist/release-manifest.json','utf8'));
-            const allowed=['release/literal.json','release/mixed.json','release/evidence.json','release/BILA-Nano.pdf','release/BILA-CVNSS.pdf','release/fast-model.json','release/fast-evidence.json','builds/BILA-CVNSS4-Chat-Fast.pdf'];
+            const allowed=['release/literal.json','release/mixed.json','release/evidence.json','release/BILA-Nano.pdf','release/BILA-CVNSS.pdf','release/fast-model.json','release/fast-evidence.json','builds/BILA-CVNSS4-Chat-Fast.pdf','release/model264.json','release/evidence264.json','release/questions264.json','builds/BILA-CVNSS4-Chat-264.pdf'];
             const tree=[];
             for(const name of allowed){const data=fs.readFileSync('pages-dist/'+name);const blob=(await github.rest.git.createBlob({owner,repo,content:data.toString('base64'),encoding:'base64'})).data.sha;for(const prefix of ['','website/'])tree.push({path:prefix+name,mode:'100644',type:'blob',sha:blob});}
             const result=(await github.rest.git.createTree({owner,repo,base_tree:base,tree})).data.sha;

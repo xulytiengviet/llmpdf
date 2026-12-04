@@ -48,3 +48,6 @@ Thank you to the following for creating the tiny LLMs that power llm.pdf:
 * [arnir0's Tiny-LLM](https://arxiv.org/abs/2305.07759)
 ## BILA Fast Chat PDF
 [Fast Chat web](https://xulytiengviet.github.io/llmpdf/fast/) · [PDF](https://xulytiengviet.github.io/llmpdf/builds/BILA-CVNSS4-Chat-Fast.pdf) · [source](native-pdf/fast/README.md).
+
+## Micro-264
+[Fast Chat 264](https://xulytiengviet.github.io/llmpdf/website/fast264/) · [PDF 264](https://xulytiengviet.github.io/llmpdf/builds/BILA-CVNSS4-Chat-264.pdf) · [Source](native-pdf/fast264/README.md)
