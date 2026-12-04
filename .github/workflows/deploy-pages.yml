@@ -45,6 +45,7 @@ jobs:
       - name: Build and verify Fast Chat PDF
         run: |
           python -m pip install reportlab==4.4.9 pypdf==5.9.0
+          python native-pdf/fast/distill.py
           python native-pdf/fast/train.py website/release
           python native-pdf/fast/build.py website/release website/builds/BILA-CVNSS4-Chat-Fast.pdf
           node native-pdf/fast/test.cjs website/release website/builds/BILA-CVNSS4-Chat-Fast.pdf

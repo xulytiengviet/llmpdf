@@ -1,9 +1,12 @@
 # Student-Micro 45,360: original synthetic QA; no private converter or data.
-import torch, json, numpy as np, base64, sys
+import torch, json, numpy as np, base64, sys, argparse
+from distill import load_features, representation_loss, layerwise_groups
 from torch import nn
 from torch.nn import functional as F
 from pathlib import Path
-root=Path(__file__).parent; out=Path(sys.argv[1]);out.mkdir(parents=True,exist_ok=True)
+root=Path(__file__).parent
+p=argparse.ArgumentParser();p.add_argument('out',type=Path);p.add_argument('--teacher-features',type=Path);p.add_argument('--confirm-teacher-license',action='store_true');args=p.parse_args();out=args.out;out.mkdir(parents=True,exist_ok=True)
+if args.teacher_features and not args.confirm_teacher_license:raise SystemExit('Confirm teacher feature and derivative rights')
 abc='abcdefghijklmnopqrstuvwxyz 0123456789?.,!\n';V=len(abc)+2;BOS=V-2;EOS=V-1;D=48;L=2;H=4;FF=96;T=128
 class Linear(nn.Linear):
     ternary=False
@@ -22,20 +25,29 @@ class Model(nn.Module):
         super().__init__();self.emb=nn.Embedding(V,D);self.pos=nn.Embedding(T,D);self.layers=nn.Sequential(*(Block() for _ in range(L)));self.norm=nn.RMSNorm(D)
         for m in self.modules():
             if isinstance(m,(nn.Linear,nn.Embedding)):nn.init.normal_(m.weight,std=.025)
-    def forward(self,x):return F.linear(self.norm(self.layers(self.emb(x)+self.pos(torch.arange(x.shape[1])))),self.emb.weight)
+    def hidden(self,x):return self.norm(self.layers(self.emb(x)+self.pos(torch.arange(x.shape[1]))))
+    def forward(self,x):return F.linear(self.hidden(x),self.emb.weight)
     def trit(self,v):
         for m in self.modules():
             if isinstance(m,Linear):m.ternary=v
 rows=json.loads((root/'qa.json').read_text());torch.manual_seed(42);torch.set_num_threads(2);m=Model();opt=torch.optim.AdamW(m.parameters(),lr=.003);rng=torch.Generator().manual_seed(43)
-seq=[]
-for q,a in rows:
+seq=[];positions=[];qindices=[]
+features=None;projection=None
+if args.teacher_features:
+    features=load_features(args.teacher_features,[q for q,a in rows]);projection=nn.Linear(D,features.size(1),bias=False)
+    opt=torch.optim.AdamW(layerwise_groups(m,projection,.003),lr=.003)
+for qi,(q,a) in enumerate(rows):
     for sep in ['?\n','\n']:
-        prompt=[BOS]+[abc.index(c) for c in q+sep];full=prompt+[abc.index(c) for c in a]+[EOS];x=torch.tensor(full[:-1]);y=torch.tensor(full[1:]);y[:len(prompt)-1]=-100;seq.append((x,y))
+        prompt=[BOS]+[abc.index(c) for c in q+sep];full=prompt+[abc.index(c) for c in a]+[EOS];x=torch.tensor(full[:-1]);y=torch.tensor(full[1:]);y[:len(prompt)-1]=-100;seq.append((x,y));positions.append(len(prompt)-1);qindices.append(qi)
 xs=nn.utils.rnn.pad_sequence([a for a,b in seq],batch_first=True,padding_value=EOS);ys=nn.utils.rnn.pad_sequence([b for a,b in seq],batch_first=True,padding_value=-100)
+positions=torch.tensor(positions);qindices=torch.tensor(qindices)
 for qat,steps in [(False,1200),(True,1400)]:
-    m.trit(qat);opt.param_groups[0]['lr']=.0008 if qat else .003
+    m.trit(qat)
+    for group in opt.param_groups:group['lr']=(.0008 if qat else .003)*group.get('lr_factor',1.)
     for i in range(steps):
-        ix=torch.randint(len(seq),(8,),generator=rng);opt.zero_grad();loss=F.cross_entropy(m(xs[ix]).flatten(0,1),ys[ix].flatten(),ignore_index=-100);loss.backward();torch.nn.utils.clip_grad_norm_(m.parameters(),1);opt.step()
+        ix=torch.randint(len(seq),(8,),generator=rng);opt.zero_grad();hidden=m.hidden(xs[ix]);logits=F.linear(hidden,m.emb.weight);loss=F.cross_entropy(logits.flatten(0,1),ys[ix].flatten(),ignore_index=-100)
+        if features is not None:loss=loss+(.25 if not qat else .1)*representation_loss(hidden,positions[ix],features[qindices[ix]],projection)
+        loss.backward();torch.nn.utils.clip_grad_norm_(m.parameters(),1);opt.step()
     print('QAT',qat,'loss',float(loss.detach()),flush=True)
 ts={}
 for n,w in m.state_dict().items():
@@ -45,5 +57,5 @@ for n,w in m.state_dict().items():
     else:t.update(format='fp32',data=base64.b64encode(a.astype('<f4').tobytes()).decode())
     ts[n]=t
 m.trit(True);m.eval();ids=[BOS]+[abc.index(c) for c in rows[0][0]+'?\n'];ref=m(torch.tensor([ids]))[0].detach().tolist()
-model={'abc':abc,'V':V,'D':D,'L':L,'H':H,'F':FF,'T':T,'BOS':BOS,'EOS':EOS,'params':sum(p.numel() for p in m.parameters()),'training_loss':float(loss.detach()),'tensors':ts};assert model['params']==45360
+model={'abc':abc,'V':V,'D':D,'L':L,'H':H,'F':FF,'T':T,'BOS':BOS,'EOS':EOS,'params':sum(p.numel() for p in m.parameters()),'training_loss':float(loss.detach()),'training_profile':'local-sentence-kd' if features is not None else 'synthetic-baseline','supported_questions':[q for q,a in rows],'tensors':ts};assert model['params']==45360
 (out/'fast-model.json').write_text(json.dumps(model,separators=(',',':')));(out/'fast-reference.json').write_text(json.dumps({'ids':ids,'logits':ref}))
