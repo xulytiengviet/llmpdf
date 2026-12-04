@@ -54,3 +54,6 @@ Thank you to the following for creating the tiny LLMs that power llm.pdf:
 
 ## BILA DocAI v0.5
 [Document-native demo](https://xulytiengviet.github.io/llmpdf/website/docai/) · [Compiler and benchmark](docai/README.md). Evidence-first deterministic QA, optional PaddleOCR import; external ranking unmeasured.
+
+## Universal PDF Analyzer v0.6
+[Upload PDF locally](https://xulytiengviet.github.io/llmpdf/website/analyzer/) · [source and scope](docai/v06/README.md).

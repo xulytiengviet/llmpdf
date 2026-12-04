@@ -84,7 +84,8 @@ jobs:
           rm website/builds/BILA-DocAI.embedded.js
       - name: Browser smoke test (Chromium)
         run: |
-          npm install --no-save playwright@1.51.1
+          npm install --no-save playwright@1.51.1 pdfjs-dist@4.10.38 pdf-lib@1.17.1 tesseract.js@6.0.1 @tesseract.js-data/vie@1.0.0
+          node docai/v06/vendor.cjs
           npx playwright install chromium --with-deps
           python -m http.server 8765 --directory website > /tmp/bila-http.log 2>&1 &
           for i in {1..20}; do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
@@ -101,6 +102,9 @@ jobs:
           node native-pdf/fast/routes-test.cjs
           node native-pdf/fast264/browser-test.cjs
           node docai/browser-test.cjs
+          node docai/v06/browser-test.cjs
+          python docai/v06/check-export.py
+          node docai/v06/export-test.cjs
       - name: Save verified Studio release
         uses: actions/upload-artifact@v4
         with:

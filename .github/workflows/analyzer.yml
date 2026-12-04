@@ -1,0 +1,36 @@
+name: Universal Analyzer v0.6 verification
+on:
+  push:
+    paths: ['docai/v06/**','website/analyzer/**','.github/workflows/analyzer.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pypdf==5.9.0
+      - run: npm install --no-save playwright@1.51.1 pdfjs-dist@4.10.38 pdf-lib@1.17.1 tesseract.js@6.0.1 @tesseract.js-data/vie@1.0.0
+      - run: node docai/v06/vendor.cjs
+      - run: npx playwright install chromium --with-deps
+      - run: |
+          mkdir -p /tmp/bila-v06/website
+          cp -a website/. /tmp/bila-v06/
+          cp -a website/. /tmp/bila-v06/website/
+          python -m http.server 8767 --directory /tmp/bila-v06 >/tmp/bila-v06.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8767/ >/dev/null && break; sleep 1; done
+          node docai/v06/browser-test.cjs
+          python docai/v06/check-export.py
+          node docai/v06/export-test.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bila-analyzer-v06-example
+          path: docai/v06/export-test.pdf
