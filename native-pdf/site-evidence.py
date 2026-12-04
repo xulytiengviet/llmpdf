@@ -3,6 +3,7 @@ p=pathlib.Path('website/release')
 def data(name,pdf):
     lines=(p/(name+'.log')).read_text().splitlines()
     x=next(json.loads(l) for l in lines if l.startswith('{') and 'max_abs_logit_error' in l)
+    assert 'Symbolic checks: 396' in lines
     assert x['top1_matches']==x['positions'] and x['max_abs_logit_error']<.003
     assert 'Embedded PDF button JavaScript: mock AcroForm execution PASS' in '\n'.join(lines)
     f=p/pdf

@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     environment:
       name: github-pages
@@ -47,6 +47,7 @@ jobs:
           npm install --no-save playwright@1.51.1
           npx playwright install chromium --with-deps
           python -m http.server 8765 --directory website > /tmp/bila-http.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
           node native-pdf/site-test.cjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
