@@ -1,8 +1,8 @@
 {
   "schema": "bila-evidence/1",
-  "date": "2026-12-04T07:03:00.492499+00:00",
-  "commit": "0ee955b812560c1be741dbfe24463c0c29afaaab",
-  "run_id": "47285958204",
+  "date": "2026-12-04T07:30:16.390108+00:00",
+  "commit": "ac44bcfc140f1dc1d530957217e8c20f94ec85b1",
+  "run_id": "47289595149",
   "symbolic_checks": 396,
   "literal": {
     "max_abs_logit_error": 0.000003814697265625,
@@ -35,11 +35,11 @@
       137
     ],
     "generated_text": " AI là trí tuệ nhân",
-    "pdf_bytes": 387459,
-    "pdf_sha256": "18af813356f60c2db7c81d48663677be6293023dd1f4f63ab8af7c6ea900de3b"
+    "pdf_bytes": 387460,
+    "pdf_sha256": "16ce169441fd501057d5f9954b5a336d455f8bfb5520866dd523ca701fb5c35c"
   },
   "mixed": {
-    "max_abs_logit_error": 0.00000476837158203125,
+    "max_abs_logit_error": 0.00000286102294921875,
     "top1_matches": 12,
     "positions": 12,
     "generated_ids": [
@@ -69,8 +69,8 @@
       26
     ],
     "generated_text": " AI lal trij tuef nhany ",
-    "pdf_bytes": 387542,
-    "pdf_sha256": "99809d70a042a93143676eb6d8f9a5594320ef41b092c79558b2267b344f93f8"
+    "pdf_bytes": 387545,
+    "pdf_sha256": "8b69f04c8139ce54a23e1d11bba288aee1630eb37a71b7df69e83b4d0a2d7304"
   },
   "browser": "pass",
   "browser_checks": [
