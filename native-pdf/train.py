@@ -71,7 +71,7 @@ def import_npz(root):
                 ts[name]={'shape':shape,'format':'fp32','data':b64(a.astype('<f4'))}
             else:raise ValueError(name)
     return ts
-def reference(ts):
+def reference(ts, ids=None):
     m=Student();state={}
     for name,t in ts.items():
         raw=base64.b64decode(t['data'],validate=True)
@@ -82,7 +82,7 @@ def reference(ts):
         else:a=np.frombuffer(raw,dtype='<f4').copy()
         state[name]=torch.from_numpy(a.reshape(t['shape']))
     m.load_state_dict(state,strict=True);m.eval()
-    ids=enc('AI là gì?')[:-1]
+    ids=ids if ids is not None else enc('AI là gì?')[:-1]
     with torch.no_grad():logits=m(torch.tensor([ids]))[0].tolist()
     return {'ids':ids,'logits':logits}
 def main():
@@ -120,8 +120,12 @@ def main():
                 opt.zero_grad();loss=F.cross_entropy(m(batch[:,:-1]).flatten(0,1),batch[:,1:].flatten(),ignore_index=285)
                 loss.backward();torch.nn.utils.clip_grad_norm_(m.parameters(),1);opt.step()
         ts=export(m,a.mode);status='research' if a.prepared else 'synthetic-trained';metrics={'training_loss':float(loss.detach()),'samples':len(rows),'seed':42,'steps':a.steps,'qat_steps':a.qat_steps if a.mode=='trit' else 0}
+    demo_ids=None
+    if a.prepared and (a.prepared/'prompt.json').is_file():
+        demo_ids=json.loads((a.prepared/'prompt.json').read_text())
+        if not isinstance(demo_ids,list) or not demo_ids or demo_ids[0]!=283 or len(demo_ids)>224 or not all(type(i) is int and 0<=i<284 for i in demo_ids):raise ValueError('invalid reference prompt')
     out=pathlib.Path(a.out);out.parent.mkdir(parents=True,exist_ok=True)
-    out.write_text(json.dumps({'format':'bila-student-396k-v1','status':status,'metrics':metrics,'tensors':ts},separators=(',',':')),encoding='utf-8')
-    out.with_suffix('.reference.json').write_text(json.dumps(reference(ts)),encoding='utf-8')
+    out.write_text(json.dumps({'format':'bila-student-396k-v1','status':status,'input_profile':'cvnss-mixed' if demo_ids is not None else 'literal','demo_prompt_ids':demo_ids,'metrics':metrics,'tensors':ts},separators=(',',':')),encoding='utf-8')
+    out.with_suffix('.reference.json').write_text(json.dumps(reference(ts,demo_ids)),encoding='utf-8')
     print(json.dumps({'status':status,'metrics':metrics,'model_json_bytes':out.stat().st_size}))
 if __name__=='__main__':main()

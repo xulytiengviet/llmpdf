@@ -36,3 +36,6 @@ Training uses Student's prepared train.json ID sequences, not the private source
 
 ## Verification and attribution
 [Initial verified build](REPORT.md) · [Student MIT notice](THIRD_PARTY_NOTICES.md). The CI test also executes the embedded PDF button code against mocked AcroForm fields; this is not a substitute for real viewer execution.
+
+## Studio v0.2
+https://xulytiengviet.github.io/llmpdf/ — browser Worker inference, hash-pinned local oracle, Base27 and CRT108, CI-built downloadable literal and mixed CVNSS PDFs, machine-readable evidence. The public mixed fixture contains eight original synthetic sentences represented as IDs from the authorized converter. No converter bundled. Browser tests run before Pages deploy; actual PDF viewer support remains unverified. See website/oracle-audit.json.

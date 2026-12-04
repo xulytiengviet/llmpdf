@@ -1,46 +1,56 @@
-# Simple workflow for deploying static content to GitHub Pages
-name: Deploy llm.pdf Website to GitHub Pages
-
+name: Build, verify and deploy BILA Studio
 on:
-  # Runs on pushes targeting the default branch
   push:
-    branches: ["main"]
-
-  # Allows you to run this workflow manually from the Actions tab
+    branches: [main]
   workflow_dispatch:
-
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
   contents: read
   pages: write
   id-token: write
-
-# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
-# However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
 concurrency:
-  group: "pages"
+  group: pages
   cancel-in-progress: false
-
 jobs:
-  # Single deploy job since we're just deploying
   deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-      - name: Copy builds to website directory
-        run: cp -r builds/ website/builds/
-      - name: Copy assets to website directory
-        run: cp -r assets/ website/assets/
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          path: './website'
-      - name: Deploy to GitHub Pages
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare reproducible models
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.10.0
+          python -m pip install numpy==2.2.6
+          mkdir -p website/release
+          cp native-pdf/core.cjs website/core.js
+          python native-pdf/train.py --out website/release/literal.json
+          python native-pdf/train.py --prepared native-pdf/demo-cvnss --allow-authorized-local --out website/release/mixed.json
+      - name: Verify reference logits and embedded PDF actions
+        shell: bash
+        run: |
+          set -o pipefail
+          node native-pdf/test.cjs website/release/literal.json website/release/literal.reference.json | tee website/release/literal.log
+          node native-pdf/test.cjs website/release/mixed.json website/release/mixed.reference.json | tee website/release/mixed.log
+          node native-pdf/build.cjs website/release/literal.json website/release/BILA-Nano.pdf
+          node native-pdf/build.cjs website/release/mixed.json website/release/BILA-CVNSS.pdf
+          python native-pdf/site-evidence.py
+      - name: Browser smoke test (Chromium)
+        run: |
+          npm install --no-save playwright@1.51.1
+          npx playwright install chromium --with-deps
+          python -m http.server 8765 --directory website > /tmp/bila-http.log 2>&1 &
+          node native-pdf/site-test.cjs
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: website
+      - uses: actions/deploy-pages@v4
         id: deployment
-        uses: actions/deploy-pages@v4

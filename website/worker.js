@@ -1,0 +1,3 @@
+importScripts('core.js');
+const c=BilaCore();const cache={};
+self.onmessage=async({data:d})=>{try{const profile=d.profile;if(!['literal','mixed'].includes(profile))throw Error('Model profile');if(!cache[profile]){const res=await fetch('release/'+profile+'.json');if(!res.ok)throw Error('Model unavailable: '+res.status);cache[profile]=c.load(await res.json());}const t=performance.now();const ids=c.generate(cache[profile],d.ids,d.count);postMessage({ok:true,ids,text:c.decode(ids),ms:performance.now()-t});}catch(e){postMessage({ok:false,error:String(e.message||e)});}};

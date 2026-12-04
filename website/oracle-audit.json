@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-04",
+  "source": "user-supplied licensed converter; local Node.js v22.16.0; converter not distributed",
+  "version": "5.0.0-audit-safe",
+  "sha256": "8137cdf0949444f5e7cec215befc9391d768701c9dafc5f93adcf3d0e58ba708",
+  "bytes": 73091,
+  "selfTests": {
+    "passed": 23,
+    "total": 23
+  },
+  "roundtrip": {
+    "passed": 288,
+    "total": 288,
+    "convertedSpans": 1632,
+    "policy": "canonical match or literal UTF-8 fallback; eight synthetic sentences x six prefixes x six suffixes"
+  },
+  "baseRows": 758,
+  "patchEntries": 336,
+  "ambiguityGroups": 56,
+  "canonicalPolicies": 56,
+  "criticalCollisions": 5,
+  "silentReverseOverwrite": 0
+}
