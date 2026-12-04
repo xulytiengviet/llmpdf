@@ -4,7 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 concurrency:
@@ -25,7 +25,25 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Restore last verified public build for route-only repair
+        if: github.event.before == '0ee955b812560c1be741dbfe24463c0c29afaaab'
+        uses: actions/download-artifact@v4
+        with:
+          name: bila-studio-v0.2
+          run-id: 47285958204
+          github-token: ${{ github.token }}
+          path: verified-build
+      - name: Restore and check verified artifact
+        if: github.event.before == '0ee955b812560c1be741dbfe24463c0c29afaaab'
+        run: |
+          mkdir -p website/release website/builds
+          cp -a verified-build/release/. website/release/
+          cp verified-build/builds/BILA-CVNSS4-Chat-Fast.pdf website/builds/
+          echo 'a135a397d8297a0032af7eed402724e77b799c0755b92809813730b54ee8391a  website/builds/BILA-CVNSS4-Chat-Fast.pdf' | sha256sum -c -
+          node native-pdf/sync-root.cjs --check
+          node native-pdf/fast/test.cjs website/release website/builds/BILA-CVNSS4-Chat-Fast.pdf
       - name: Prepare reproducible models
+        if: github.event.before != '0ee955b812560c1be741dbfe24463c0c29afaaab'
         run: |
           python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.10.0
           python -m pip install numpy==2.2.6
@@ -34,6 +52,7 @@ jobs:
           python native-pdf/train.py --out website/release/literal.json
           python native-pdf/train.py --prepared native-pdf/demo-cvnss --allow-authorized-local --out website/release/mixed.json
       - name: Verify reference logits and embedded PDF actions
+        if: github.event.before != '0ee955b812560c1be741dbfe24463c0c29afaaab'
         shell: bash
         run: |
           set -o pipefail
@@ -43,6 +62,7 @@ jobs:
           node native-pdf/build.cjs website/release/mixed.json website/release/BILA-CVNSS.pdf
           python native-pdf/site-evidence.py
       - name: Build and verify Fast Chat PDF
+        if: github.event.before != '0ee955b812560c1be741dbfe24463c0c29afaaab'
         run: |
           python -m pip install reportlab==4.4.9 pypdf==5.9.0
           python native-pdf/fast/distill.py
@@ -60,6 +80,12 @@ jobs:
           python -m http.server 8766 --directory . > /tmp/bila-root.log 2>&1 &
           for i in {1..20}; do curl -fsS http://127.0.0.1:8766/ >/dev/null && break; sleep 1; done
           BILA_SITE_URL=http://127.0.0.1:8766/ node native-pdf/site-test.cjs
+      - name: Assemble and verify both public URL layouts
+        run: |
+          node native-pdf/assemble-pages.cjs pages-dist
+          python -m http.server 8767 --directory pages-dist > /tmp/bila-dist.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8767/ >/dev/null && break; sleep 1; done
+          node native-pdf/fast/routes-test.cjs
       - name: Save verified Studio release
         uses: actions/upload-artifact@v4
         with:
@@ -69,6 +95,26 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: website
+          path: pages-dist
       - uses: actions/deploy-pages@v4
         id: deployment
+      - name: Synchronize verified static assets into main
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs=require('node:fs');
+            const {owner,repo}=context.repo;
+            const branch='main';
+            const current=(await github.rest.git.getRef({owner,repo,ref:'heads/'+branch})).data.object.sha;
+            if(current!==context.sha){core.warning('Main advanced; skip stale snapshot');return;}
+            const base=(await github.rest.git.getCommit({owner,repo,commit_sha:current})).data.tree.sha;
+            const manifest=JSON.parse(fs.readFileSync('pages-dist/release-manifest.json','utf8'));
+            const allowed=['release/literal.json','release/mixed.json','release/evidence.json','release/BILA-Nano.pdf','release/BILA-CVNSS.pdf','release/fast-model.json','release/fast-evidence.json','builds/BILA-CVNSS4-Chat-Fast.pdf'];
+            const tree=[];
+            for(const name of allowed){const data=fs.readFileSync('pages-dist/'+name);const blob=(await github.rest.git.createBlob({owner,repo,content:data.toString('base64'),encoding:'base64'})).data.sha;for(const prefix of ['','website/'])tree.push({path:prefix+name,mode:'100644',type:'blob',sha:blob});}
+            const result=(await github.rest.git.createTree({owner,repo,base_tree:base,tree})).data.sha;
+            if(result===base){core.info('Static assets already synchronized');return;}
+            const commit=(await github.rest.git.createCommit({owner,repo,message:'Synchronize verified public BILA model and PDF assets [skip ci]',tree:result,parents:[current]})).data.sha;
+            await github.rest.git.updateRef({owner,repo,ref:'heads/'+branch,sha:commit,force:false});
+            core.info('Verified static asset snapshot: '+commit);
+            
