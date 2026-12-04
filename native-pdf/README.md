@@ -33,3 +33,6 @@ node native-pdf/oracle.cjs /path/to/licensed.js decode '[283,26,284]'
 python native-pdf/train.py --prepared /path/to/Student/data/prepared --allow-authorized-local --out out/cvnss-model.json
 ```
 Training uses Student's prepared train.json ID sequences, not the private source corpus. Rights confirmation required. Train loss is not a held-out benchmark. Prepared model and proprietary files must remain local unless separately cleared. The PDF prints generated IDs; offline canonical decoding via the authorized local bridge is not built into the PDF.
+
+## Verification and attribution
+[Initial verified build](REPORT.md) · [Student MIT notice](THIRD_PARTY_NOTICES.md). The CI test also executes the embedded PDF button code against mocked AcroForm fields; this is not a substitute for real viewer execution.

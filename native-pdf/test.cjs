@@ -20,5 +20,17 @@ if(process.argv[2]){
  const pdf=require('./build.cjs')(fs.readFileSync(require.resolve('./core.cjs'),'utf8'),JSON.stringify(model));
  assert.ok(pdf.startsWith('%PDF-1.7')&&pdf.includes('/S /JavaScript')&&!pdf.includes('/OpenAction'));
  const x=Number(pdf.match(/startxref\n(\d+)/)[1]);assert.equal(pdf.slice(x,x+4),'xref');
+ const id=pdf.match(/\/S \/JavaScript \/JS (\d+) 0 R/)[1];
+ const re=new RegExp('\\n'+id+' 0 obj\\n<< /Length (\\d+) >>\\nstream\\n');
+ const match=re.exec(pdf),start=match.index+match[0].length,code=pdf.slice(start,start+Number(match[1]));
+ const fields={prompt:{value:'AI là gì?'},mode:{value:'literal'},count:{value:'24'},output:{value:''},status:{value:''}};
+ const vm=require('node:vm');
+ vm.runInNewContext(code,{getField:n=>fields[n]},{timeout:15000});
+ assert.ok(fields.status.value.startsWith(model.status+' |'),fields.status.value);
+ assert.equal(fields.output.value,c.decode(out)+'\n\nIDs: '+JSON.stringify(out));
+ fields.count.value='999';
+ vm.runInNewContext(code,{getField:n=>fields[n]},{timeout:15000});
+ assert.ok(fields.status.value.startsWith('ERROR:'));
+ console.log('Embedded PDF button JavaScript: mock AcroForm execution PASS; not a real viewer test');
 }
 console.log('Symbolic checks:',n);
