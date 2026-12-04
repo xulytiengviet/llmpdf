@@ -39,3 +39,6 @@ Training uses Student's prepared train.json ID sequences, not the private source
 
 ## Studio v0.2
 https://xulytiengviet.github.io/llmpdf/ — browser Worker inference, hash-pinned local oracle, Base27 and CRT108, CI-built downloadable literal and mixed CVNSS PDFs, machine-readable evidence. The public mixed fixture contains eight original synthetic sentences represented as IDs from the authorized converter. No converter bundled. Browser tests run before Pages deploy; actual PDF viewer support remains unverified. See website/oracle-audit.json.
+
+### Pages synchronization
+The canonical source is `main:website/`, with `native-pdf/core.cjs` copied at build time. Set Settings → Pages → Build and deployment → Source to **GitHub Actions** (not branch root), to prevent Jekyll branch builds from overwriting the verified Studio release. The deploy workflow tests the two profiles at exact reference token IDs, downloads and hashes the two PDF files, rejects an invalid local converter, verifies mobile layout, and publishes the same tested directory. No private converter included. `bila-studio-v0.2` is the independently downloadable CI artifact.

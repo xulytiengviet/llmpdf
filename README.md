@@ -1,6 +1,8 @@
 <img src="./assets/logo.svg" width="300px">
 
-> [BILA LLM.PDF Studio](https://xulytiengviet.github.io/llmpdf/) — Vietnamese native research extension: [BILA LLM.PDF / Student-396K](native-pdf/README.md). Independent JavaScript Trit runtime, offline PDF builder, CVNSS4.0 local bridge and reproducible tests. Upstream content below is preserved.
+[![BILA Studio CI/CD](https://github.com/xulytiengviet/llmpdf/actions/workflows/deploy-pages.yml/badge.svg?branch=main)](https://github.com/xulytiengviet/llmpdf/actions/workflows/deploy-pages.yml)
+
+> [BILA LLM.PDF Studio v0.2](https://xulytiengviet.github.io/llmpdf/) — Vietnamese native research extension: [BILA LLM.PDF / Student-396K](native-pdf/README.md). Independent JavaScript Trit runtime, offline PDF builder, CVNSS4.0 local bridge and reproducible tests. Upstream content below is preserved.
 
 > Run LLMs inside a PDF file.
 

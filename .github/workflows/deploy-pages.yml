@@ -49,6 +49,12 @@ jobs:
           python -m http.server 8765 --directory website > /tmp/bila-http.log 2>&1 &
           for i in {1..20}; do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
           node native-pdf/site-test.cjs
+      - name: Save verified Studio release
+        uses: actions/upload-artifact@v4
+        with:
+          name: bila-studio-v0.2
+          path: website
+          if-no-files-found: error
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
