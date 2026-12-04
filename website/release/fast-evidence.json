@@ -1,0 +1,17 @@
+{
+  "params": 45360,
+  "training_exact": 24,
+  "training_total": 24,
+  "top1": 13,
+  "positions": 13,
+  "max_abs_logit_error": 0.0000057220458984375,
+  "stateless_checks": 24,
+  "ood_rejected": 3,
+  "prefill_output_parity": 24,
+  "full_prefill_median_ms": 9.771924000000126,
+  "median_ms": 9.788344000000052,
+  "p95_ms": 13.36471900000015,
+  "pdf_bytes": 98491,
+  "pdf_sha256": "a135a397d8297a0032af7eed402724e77b799c0755b92809813730b54ee8391a",
+  "scope": "Node.js mock AcroForm; training QA, not held-out; viewer support unverified"
+}
