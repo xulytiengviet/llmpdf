@@ -51,3 +51,6 @@ Thank you to the following for creating the tiny LLMs that power llm.pdf:
 
 ## Micro-264
 [Fast Chat 264](https://xulytiengviet.github.io/llmpdf/website/fast264/) · [PDF 264](https://xulytiengviet.github.io/llmpdf/builds/BILA-CVNSS4-Chat-264.pdf) · [Source](native-pdf/fast264/README.md)
+
+## BILA DocAI v0.5
+[Document-native demo](https://xulytiengviet.github.io/llmpdf/website/docai/) · [Compiler and benchmark](docai/README.md). Evidence-first deterministic QA, optional PaddleOCR import; external ranking unmeasured.

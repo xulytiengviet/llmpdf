@@ -1,0 +1,26 @@
+{
+  "schema": "bila-docai-bench/1",
+  "documents": 12,
+  "queries": 72,
+  "unanswerable": 24,
+  "checks": 284,
+  "metrics": {
+    "docai": {
+      "exact": 72,
+      "page_f1": 72,
+      "abstain": 24,
+      "exact_pct": 100,
+      "page_f1_pct": 100,
+      "abstain_pct": 100
+    },
+    "bm25": {
+      "exact": 36,
+      "page_f1": 55.99999999999999,
+      "abstain": 12,
+      "exact_pct": 50,
+      "page_f1_pct": 77.77777777777777,
+      "abstain_pct": 50
+    }
+  },
+  "scope": "Deterministic synthetic field-command suite; no external leaderboard, no OCR, no trained model. BM25 top-1 baseline is not an LLM. Page F1 treats both empty as 1; includes abstentions and metadata."
+}

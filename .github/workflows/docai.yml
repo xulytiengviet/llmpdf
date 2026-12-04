@@ -1,0 +1,30 @@
+name: DocAI core verification
+on:
+  push:
+    paths: ['docai/**','website/docai/**','.github/workflows/docai.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pypdf==5.9.0 reportlab==4.4.9
+      - run: node docai/test.cjs website/docai/benchmark.json
+      - run: python docai/sample.py
+      - run: node docai/pdf-test.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bila-docai
+          path: |
+            website/builds/BILA-DocAI.pdf
+            website/builds/BILA-DocAI-Source.pdf
+            website/builds/BILA-DocAI-IR.json
+            website/docai/benchmark.json

@@ -1,0 +1,83 @@
+{
+  "schema": "bila-docir/1",
+  "title": "Dự án quan trắc nước — giả lập",
+  "page_count": 3,
+  "output_page_offset": 1,
+  "unresolved_pages": [],
+  "blocks": [
+    {
+      "id": "p1b1",
+      "page": 1,
+      "text": "DỰ ÁN QUAN TRẮC NƯỚC (DỮ LIỆU GIẢ LẬP)",
+      "source": "synthetic-text"
+    },
+    {
+      "id": "p1b2",
+      "page": 1,
+      "text": "địa điểm: Bến Tre",
+      "source": "synthetic-text",
+      "cvnss": "diar divq: Benb Tre"
+    },
+    {
+      "id": "p1b3",
+      "page": 1,
+      "text": "chủ nhiệm: Nguyễn Văn An",
+      "source": "synthetic-text",
+      "cvnss": "chuz nhivf: Wylg Vano An"
+    },
+    {
+      "id": "p1b4",
+      "page": 1,
+      "text": "mục tiêu: quan trắc nước",
+      "source": "synthetic-text",
+      "cvnss": "mucr tiwy: qan tracx nusx"
+    },
+    {
+      "id": "p2b1",
+      "page": 2,
+      "text": "GIAI ĐOẠN 1",
+      "source": "synthetic-text"
+    },
+    {
+      "id": "p2b2",
+      "page": 2,
+      "text": "kinh phí: 12000000 VND",
+      "source": "synthetic-text",
+      "cvnss": "cihp fij: 12000000 VND"
+    },
+    {
+      "id": "p2b3",
+      "page": 2,
+      "text": "thời hạn: 12 tháng",
+      "source": "synthetic-text",
+      "cvnss": "thoik hanr: 12 thagj"
+    },
+    {
+      "id": "p3b1",
+      "page": 3,
+      "text": "GIAI ĐOẠN 2",
+      "source": "synthetic-text"
+    },
+    {
+      "id": "p3b2",
+      "page": 3,
+      "text": "kinh phí: 8000000 VND",
+      "source": "synthetic-text",
+      "cvnss": "cihp fij: 8000000 VND"
+    },
+    {
+      "id": "p3b3",
+      "page": 3,
+      "text": "thiết bị: cảm biến mực nước",
+      "source": "synthetic-text",
+      "cvnss": "thidb bir: camz bilb much nusx"
+    },
+    {
+      "id": "p3b4",
+      "page": 3,
+      "text": "số lượng: 4 bộ",
+      "source": "synthetic-text",
+      "cvnss": "sob luzh: 4 bof"
+    }
+  ]
+}
