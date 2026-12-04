@@ -42,6 +42,12 @@ jobs:
           node native-pdf/build.cjs website/release/literal.json website/release/BILA-Nano.pdf
           node native-pdf/build.cjs website/release/mixed.json website/release/BILA-CVNSS.pdf
           python native-pdf/site-evidence.py
+      - name: Build and verify Fast Chat PDF
+        run: |
+          python -m pip install reportlab==4.4.9 pypdf==5.9.0
+          python native-pdf/fast/train.py website/release
+          python native-pdf/fast/build.py website/release website/builds/BILA-CVNSS4-Chat-Fast.pdf
+          node native-pdf/fast/test.cjs website/release website/builds/BILA-CVNSS4-Chat-Fast.pdf
       - name: Browser smoke test (Chromium)
         run: |
           npm install --no-save playwright@1.51.1
@@ -49,6 +55,7 @@ jobs:
           python -m http.server 8765 --directory website > /tmp/bila-http.log 2>&1 &
           for i in {1..20}; do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
           node native-pdf/site-test.cjs
+          node native-pdf/fast/browser-test.cjs
           python -m http.server 8766 --directory . > /tmp/bila-root.log 2>&1 &
           for i in {1..20}; do curl -fsS http://127.0.0.1:8766/ >/dev/null && break; sleep 1; done
           BILA_SITE_URL=http://127.0.0.1:8766/ node native-pdf/site-test.cjs

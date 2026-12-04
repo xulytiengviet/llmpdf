@@ -1,0 +1,16 @@
+{
+  "sha": "8137cdf0949444f5e7cec215befc9391d768701c9dafc5f93adcf3d0e58ba708",
+  "version": "5.0.0-audit-safe",
+  "selftest": 23,
+  "total": 10030,
+  "canonical": 3386,
+  "sidecar": 6644,
+  "qa_canonical_roundtrip": 48,
+  "collision": {
+    "a": "hoà",
+    "b": "hòa",
+    "code": "hoal"
+  },
+  "invalid_sidecar_rejected": true,
+  "scope": "Local test with supplied converter on 2026-12-04, original/metadata exact; not arbitrary raw CVNSS decoding."
+}
