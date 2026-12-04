@@ -1,0 +1,131 @@
+{
+  "schema": "bila-docir/1",
+  "title": "Dự án quan trắc nước — giả lập",
+  "source_sha256": "960c120a7117b0667bcfec0c1279551ca3fbf959acc577d5d144116d14e74e53",
+  "page_count": 3,
+  "output_page_offset": 1,
+  "unresolved_pages": [],
+  "pages": [
+    {
+      "page": 1,
+      "extracted_text": "DỰ ÁN QUAN TRẮC NƯỚC (DỮ LIỆU GIẢ LẬP)\nđịa điểm: Bến Tre\nchủ nhiệm: Nguyễn Văn An\nmục tiêu: quan trắc nước\n"
+    },
+    {
+      "page": 2,
+      "extracted_text": "GIAI ĐOẠN 1\nkinh phí: 12000000 VND\nthời hạn: 12 tháng\n"
+    },
+    {
+      "page": 3,
+      "extracted_text": "GIAI ĐOẠN 2\nkinh phí: 8000000 VND\nthiết bị: cảm biến mực nước\nsố lượng: 4 bộ\n"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "p1b1",
+      "page": 1,
+      "text": "DỰ ÁN QUAN TRẮC NƯỚC (DỮ LIỆU GIẢ LẬP)",
+      "source": "embedded-text",
+      "bbox": null,
+      "coordinate_space": null,
+      "label": "line"
+    },
+    {
+      "id": "p1b2",
+      "page": 1,
+      "text": "địa điểm: Bến Tre",
+      "source": "embedded-text",
+      "bbox": null,
+      "coordinate_space": null,
+      "label": "line",
+      "cvnss": "diar divq: Benb Tre"
+    },
+    {
+      "id": "p1b3",
+      "page": 1,
+      "text": "chủ nhiệm: Nguyễn Văn An",
+      "source": "embedded-text",
+      "bbox": null,
+      "coordinate_space": null,
+      "label": "line",
+      "cvnss": "chuz nhivf: Wylg Vano An"
+    },
+    {
+      "id": "p1b4",
+      "page": 1,
+      "text": "mục tiêu: quan trắc nước",
+      "source": "embedded-text",
+      "bbox": null,
+      "coordinate_space": null,
+      "label": "line",
+      "cvnss": "mucr tiwy: qan tracx nusx"
+    },
+    {
+      "id": "p2b1",
+      "page": 2,
+      "text": "GIAI ĐOẠN 1",
+      "source": "embedded-text",
+      "bbox": null,
+      "coordinate_space": null,
+      "label": "line"
+    },
+    {
+      "id": "p2b2",
+      "page": 2,
+      "text": "kinh phí: 12000000 VND",
+      "source": "embedded-text",
+      "bbox": null,
+      "coordinate_space": null,
+      "label": "line",
+      "cvnss": "cihp fij: 12000000 VND"
+    },
+    {
+      "id": "p2b3",
+      "page": 2,
+      "text": "thời hạn: 12 tháng",
+      "source": "embedded-text",
+      "bbox": null,
+      "coordinate_space": null,
+      "label": "line",
+      "cvnss": "thoik hanr: 12 thagj"
+    },
+    {
+      "id": "p3b1",
+      "page": 3,
+      "text": "GIAI ĐOẠN 2",
+      "source": "embedded-text",
+      "bbox": null,
+      "coordinate_space": null,
+      "label": "line"
+    },
+    {
+      "id": "p3b2",
+      "page": 3,
+      "text": "kinh phí: 8000000 VND",
+      "source": "embedded-text",
+      "bbox": null,
+      "coordinate_space": null,
+      "label": "line",
+      "cvnss": "cihp fij: 8000000 VND"
+    },
+    {
+      "id": "p3b3",
+      "page": 3,
+      "text": "thiết bị: cảm biến mực nước",
+      "source": "embedded-text",
+      "bbox": null,
+      "coordinate_space": null,
+      "label": "line",
+      "cvnss": "thidb bir: camz bilb much nusx"
+    },
+    {
+      "id": "p3b4",
+      "page": 3,
+      "text": "số lượng: 4 bộ",
+      "source": "embedded-text",
+      "bbox": null,
+      "coordinate_space": null,
+      "label": "line",
+      "cvnss": "sob luzh: 4 bof"
+    }
+  ]
+}

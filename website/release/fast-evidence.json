@@ -8,10 +8,10 @@
   "stateless_checks": 24,
   "ood_rejected": 3,
   "prefill_output_parity": 24,
-  "full_prefill_median_ms": 8.690056000000368,
-  "median_ms": 8.70208300000013,
-  "p95_ms": 11.839148000000023,
+  "full_prefill_median_ms": 8.721713999999793,
+  "median_ms": 8.771912000000157,
+  "p95_ms": 11.978000000000065,
   "pdf_bytes": 98477,
-  "pdf_sha256": "5e0c87fdfa8935583c9e1557f5505798f2070a48f338ac0eb14252f3420a1284",
+  "pdf_sha256": "cb1f89f4bac27c3bb6a10f7bcf5d404f8c4a0978abc28caefabb26eb003ae1b5",
   "scope": "Node.js mock AcroForm; training QA, not held-out; viewer support unverified"
 }

@@ -1,8 +1,8 @@
 {
   "schema": "bila-evidence/1",
-  "date": "2026-12-04T07:30:16.390108+00:00",
-  "commit": "ac44bcfc140f1dc1d530957217e8c20f94ec85b1",
-  "run_id": "47289595149",
+  "date": "2026-12-04T07:44:51.904305+00:00",
+  "commit": "5614987d85b41524d685af463546ce0d51b59999",
+  "run_id": "47291580257",
   "symbolic_checks": 396,
   "literal": {
     "max_abs_logit_error": 0.000003814697265625,

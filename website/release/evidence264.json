@@ -12,9 +12,9 @@
   "top1": 3,
   "positions": 3,
   "max_abs_logit_error": 0.0000030994415283203125,
-  "median_ms": 1.4704249999999774,
-  "p95_ms": 2.397857999999985,
+  "median_ms": 1.475751999999943,
+  "p95_ms": 2.4620350000000144,
   "pdf_bytes": 95328,
-  "pdf_sha256": "69b04fbf541f1f329a4f0ae38ad38649591f9eeccd20927605bd4e39e5c0d68d",
+  "pdf_sha256": "b6e0a73ec9e6b499270625e867403ce1b58b80c08b18a6a62e3fc9d3fc43add7",
   "scope": "Training set, exact symbolic routes, Node.js mock AcroForm; no held-out or actual PDF viewer claim"
 }
