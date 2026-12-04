@@ -30,7 +30,7 @@ jobs:
           python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.10.0
           python -m pip install numpy==2.2.6
           mkdir -p website/release
-          cp native-pdf/core.cjs website/core.js
+          node native-pdf/sync-root.cjs --check
           python native-pdf/train.py --out website/release/literal.json
           python native-pdf/train.py --prepared native-pdf/demo-cvnss --allow-authorized-local --out website/release/mixed.json
       - name: Verify reference logits and embedded PDF actions
@@ -49,6 +49,9 @@ jobs:
           python -m http.server 8765 --directory website > /tmp/bila-http.log 2>&1 &
           for i in {1..20}; do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
           node native-pdf/site-test.cjs
+          python -m http.server 8766 --directory . > /tmp/bila-root.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8766/ >/dev/null && break; sleep 1; done
+          BILA_SITE_URL=http://127.0.0.1:8766/ node native-pdf/site-test.cjs
       - name: Save verified Studio release
         uses: actions/upload-artifact@v4
         with:

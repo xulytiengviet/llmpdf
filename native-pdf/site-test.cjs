@@ -9,7 +9,7 @@ const base=process.env.BILA_SITE_URL||'http://127.0.0.1:8765/';
   await page.goto(base);
   await page.waitForSelector('#ci-symbol.pass');
   assert.match(await page.locator('#symbol-rate').textContent(),/100%/);
-  const response=await page.request.get(new URL('release/evidence.json',base).href);assert.ok(response.ok());
+  const response=await page.request.get(await page.locator('a[href$="evidence.json"]').first().evaluate(el=>el.href));assert.ok(response.ok());
   const e=await response.json();
   for(const [profile,key,pdf] of [['literal','literal','BILA-Nano.pdf'],['mixed','mixed','BILA-CVNSS.pdf']]){
    await page.locator('#model').selectOption(profile);
@@ -23,7 +23,7 @@ const base=process.env.BILA_SITE_URL||'http://127.0.0.1:8765/';
    assert.deepEqual(ids,e[key].generated_ids,profile+' token parity');
    assert.ok(ids.length>0);
    await page.locator('details summary').click();
-   const f=await page.request.get(new URL('release/'+pdf,base).href);assert.ok(f.ok());
+   const f=await page.request.get(await page.locator('a[href$="'+pdf+'"]').first().evaluate(el=>el.href));assert.ok(f.ok());
    const bytes=await f.body();assert.equal(bytes.length,e[key].pdf_bytes);
    assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),e[key].pdf_sha256);
    assert.ok(bytes.subarray(0,8).toString().startsWith('%PDF-'));
