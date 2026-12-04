@@ -137,3 +137,20 @@ jobs:
             await github.rest.git.updateRef({owner,repo,ref:'heads/'+branch,sha:commit,force:false});
             core.info('Verified static asset snapshot: '+commit);
             
+      - name: Synchronize analyzer vendor assets for branch Pages
+        shell: bash
+        run: |
+          git fetch origin main
+          current=$(git rev-parse origin/main)
+          if [ "$current" != "$GITHUB_SHA" ] && [ "$(git rev-parse "$current^")" != "$GITHUB_SHA" ]; then
+            echo "Main advanced; skip stale vendor snapshot"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git reset --soft "$current"
+          git reset --mixed "$current"
+          git add -f website/analyzer/vendor
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Synchronize browser PDF and OCR runtime assets [skip ci]"
+          git push origin HEAD:main
